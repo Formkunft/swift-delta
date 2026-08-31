@@ -495,11 +495,9 @@ extension Pair: DecodableWithConfiguration where Element: DecodableWithConfigura
 #endif
 
 extension Pair: RandomAccessCollection {
-	public typealias Index = Delta<Element>.Index
-	
+	public typealias Index = _DeltaIndex
 	public typealias SubSequence = Delta<Element>.SubSequence
-	
-	public typealias Iterator = _DeltaIterator<Element>
+	public typealias Iterator = Delta<Element>.Iterator
 	
 	@inlinable
 	public func makeIterator() -> Iterator {
@@ -527,42 +525,43 @@ extension Pair: RandomAccessCollection {
 	
 	@inlinable
 	public var startIndex: Index {
-		Index(step: .source)
+		.source
 	}
 	
 	@inlinable
 	public var endIndex: Index {
-		Index(step: .sentinel)
+		.sentinel
 	}
 	
 	@inlinable
 	public func index(after i: Index) -> Index {
-		i.advanced(by: 1)
+		i.successor
 	}
 	
 	@inlinable
 	public func index(before i: Index) -> Index {
-		i.advanced(by: -1)
+		i.predecessor
 	}
 	
+	@_disfavoredOverload
 	@inlinable
 	public subscript(position: Index) -> Element {
-		switch position.step {
+		switch position {
 		case .source:
-			return self.source
+			self.source
 		case .target:
-			return self.target
-		case .sentinel:
+			self.target
+		default:
 			preconditionFailure("index out of bounds")
 		}
 	}
 	
 	@inlinable
 	public subscript(bounds: Range<Index>) -> SubSequence {
-		guard bounds.lowerBound.step != bounds.upperBound.step else {
+		guard bounds.lowerBound != bounds.upperBound else {
 			return .empty(bounds.lowerBound)
 		}
-		switch (bounds.lowerBound.step, bounds.upperBound.step) {
+		switch (bounds.lowerBound, bounds.upperBound) {
 		case (.source, .target):
 			return .delta(.source(self.source))
 		case (.target, .sentinel):

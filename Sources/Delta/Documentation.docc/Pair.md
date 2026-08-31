@@ -17,20 +17,16 @@
 - ``elements``
 - ``subscript(_:)-(Delta.Side)``
 
-### Reversing
+### Identity Pair
 
-- ``reverse()``
-- ``reversed()``
+- ``identity(_:)``
+- ``isIdentity()``
+- ``isIdentity(by:)``
 
 ### Resolving to a Single Element
 
 - ``firstNonNilMap(_:)``
 - ``lastNonNilMap(_:)``
-
-### Composition
-
-- ``compose(with:)-9e3af``
-- ``compose(with:)-9tf58``
 
 ### Mapping
 
@@ -43,16 +39,20 @@
 - ``compacted()``
 - ``withIntermediate(_:process:)-7ivpt``
 
+### Composition
+
+- ``compose(with:)-9e3af``
+- ``compose(with:)-9tf58``
+
 ### Updating
 
 - ``update(_:)-((Element)->())``
 - ``update(_:)-((Element,Delta.Side)->())``
 
-### Identity Pair
+### Reversing
 
-- ``identity(_:)``
-- ``isIdentity()``
-- ``isIdentity(by:)``
+- ``reverse()``
+- ``reversed()``
 
 ### RandomAccessCollection
 

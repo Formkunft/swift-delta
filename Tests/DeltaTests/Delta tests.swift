@@ -696,6 +696,20 @@ struct `Delta tests` {
 		}
 	}
 	
+	@Test func elements() {
+		let (source1, target1) = Delta.source(3).elements
+		#expect(source1 == 3)
+		#expect(target1 == nil)
+		
+		let (source2, target2) = Delta.target(5).elements
+		#expect(source2 == nil)
+		#expect(target2 == 5)
+		
+		let (source3, target3) = Delta.pair(source: 3, target: 5).elements
+		#expect(source3 == 3)
+		#expect(target3 == 5)
+	}
+	
 	@Test func `first and last`() {
 		let d1 = Delta.source(3)
 		#expect(d1.first == 3)
@@ -807,51 +821,51 @@ struct `Delta tests` {
 	
 	@Test func subsequence() {
 		let d1 = Delta.source(3)
-		let t1 = [
-			(d1.startIndex ..< d1.startIndex, []),
-			(d1.endIndex ..< d1.endIndex, []),
-			(d1.startIndex ..< d1.endIndex, [3]),
+		let t1: [(Range<Delta.Index>, (Int?, Int?))] = [
+			(d1.startIndex ..< d1.startIndex, (nil, nil)),
+			(d1.endIndex ..< d1.endIndex, (nil, nil)),
+			(d1.startIndex ..< d1.endIndex, (3, nil)),
 		]
 		for (range, elements) in t1 {
-			#expect(d1[range].elementsEqual(elements))
-			#expect(d1[range][range].elementsEqual(elements))
-			#expect(d1[range][range][range].elementsEqual(elements))
+			#expect(d1[range].elements == elements)
+			#expect(d1[range][range].elements == elements)
+			#expect(d1[range][range][range].elements == elements)
 		}
-		#expect(d1[...].elementsEqual([3]))
-		#expect(d1[...][...].elementsEqual([3]))
-		#expect(d1[...][...][...].elementsEqual([3]))
+		#expect(d1[...].elements == (3, nil))
+		#expect(d1[...][...].elements == (3, nil))
+		#expect(d1[...][...][...].elements == (3, nil))
 		
 		let d2 = Delta.target(5)
-		let t2 = [
-			(d2.startIndex ..< d2.startIndex, []),
-			(d2.endIndex ..< d2.endIndex, []),
-			(d2.startIndex ..< d2.endIndex, [5]),
+		let t2: [(Range<Delta.Index>, (Int?, Int?))] = [
+			(d2.startIndex ..< d2.startIndex, (nil, nil)),
+			(d2.endIndex ..< d2.endIndex, (nil, nil)),
+			(d2.startIndex ..< d2.endIndex, (nil, 5)),
 		]
 		for (range, elements) in t2 {
-			#expect(d2[range].elementsEqual(elements))
-			#expect(d2[range][range].elementsEqual(elements))
-			#expect(d2[range][range][range].elementsEqual(elements))
+			#expect(d2[range].elements == elements)
+			#expect(d2[range][range].elements == elements)
+			#expect(d2[range][range][range].elements == elements)
 		}
-		#expect(d2[...].elementsEqual([5]))
-		#expect(d2[...][...].elementsEqual([5]))
-		#expect(d2[...][...][...].elementsEqual([5]))
+		#expect(d2[...].elements == (nil, 5))
+		#expect(d2[...][...].elements == (nil, 5))
+		#expect(d2[...][...][...].elements == (nil, 5))
 		
 		let d3 = Delta.pair(source: 3, target: 5)
-		let t3 = [
-			(d3.startIndex ..< d3.startIndex, []),
-			(d3.endIndex ..< d3.endIndex, []),
-			(d3.startIndex ..< d3.index(after: d3.startIndex), [3]),
-			(d3.index(after: d3.startIndex) ..< d3.endIndex, [5]),
-			(d3.startIndex ..< d3.endIndex, [3, 5]),
+		let t3: [(Range<Delta.Index>, (Int?, Int?))] = [
+			(d3.startIndex ..< d3.startIndex, (nil, nil)),
+			(d3.endIndex ..< d3.endIndex, (nil, nil)),
+			(d3.startIndex ..< d3.index(after: d3.startIndex), (3, nil)),
+			(d3.index(after: d3.startIndex) ..< d3.endIndex, (nil, 5)),
+			(d3.startIndex ..< d3.endIndex, (3, 5)),
 		]
 		for (range, elements) in t3 {
-			#expect(d3[range].elementsEqual(elements))
-			#expect(d3[range][range].elementsEqual(elements))
-			#expect(d3[range][range][range].elementsEqual(elements))
+			#expect(d3[range].elements == elements)
+			#expect(d3[range][range].elements == elements)
+			#expect(d3[range][range][range].elements == elements)
 		}
-		#expect(d3[...].elementsEqual([3, 5]))
-		#expect(d3[...][...].elementsEqual([3, 5]))
-		#expect(d3[...][...][...].elementsEqual([3, 5]))
+		#expect(d3[...].elements == (3, 5))
+		#expect(d3[...][...].elements == (3, 5))
+		#expect(d3[...][...][...].elements == (3, 5))
 	}
 	
 	@Test func `delta side init`() {

@@ -14,34 +14,38 @@
 //  limitations under the License.
 //
 
+extension Delta {
+	public typealias Iterator = _DeltaIterator<Element>
+}
+
 public struct _DeltaIterator<Element>: IteratorProtocol {
 	@usableFromInline
 	let base: Delta<Element>.SubSequence
 	/// Once iteration ended, this step may not be valid for indexing into the base sequence.
 	@usableFromInline
-	var _step: Delta<Element>.Index.Step
+	var _index: Delta.Index
 	
 	@inlinable
-	init(base: Delta<Element>.SubSequence, index: Delta<Element>.Index) {
+	init(base: Delta<Element>.SubSequence, index: Delta.Index) {
 		self.base = base
-		self._step = index.step
+		self._index = index
 	}
 	
 	@inlinable
 	public mutating func next() -> Element? {
-		switch self._step {
+		switch self._index {
 		case .source:
 			guard case .delta(let delta) = self.base else {
 				return nil
 			}
 			switch delta {
 			case .source(let source):
-				self._step = .sentinel
+				self._index = .sentinel
 				return source
 			case .target(_):
 				preconditionFailure("source index used with target delta")
 			case .pair(source: let source, target: _):
-				self._step = .target
+				self._index = .target
 				return source
 			}
 		case .target:
@@ -52,13 +56,13 @@ public struct _DeltaIterator<Element>: IteratorProtocol {
 			case .source(_):
 				preconditionFailure("target index used with source delta")
 			case .target(let target):
-				self._step = .sentinel
+				self._index = .sentinel
 				return target
 			case .pair(source: _, target: let target):
-				self._step = .sentinel
+				self._index = .sentinel
 				return target
 			}
-		case .sentinel:
+		default:
 			return nil
 		}
 	}

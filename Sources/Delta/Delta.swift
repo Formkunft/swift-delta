@@ -535,6 +535,19 @@ extension Delta: Copyable where Element: Copyable {
 		}
 	}
 	
+	/// Returns the source and target element as a tuple.
+	@inlinable
+	public var elements: (source: Element?, target: Element?) {
+		switch self {
+		case .source(let s):
+			(source: s, target: nil)
+		case .target(let t):
+			(source: nil, target: t)
+		case .pair(let s, let t):
+			(source: s, target: t)
+		}
+	}
+	
 	/// Returns the element at the specified side, if available; otherwise, `nil`.
 	@inlinable
 	public subscript(_ side: Side) -> Element? {
@@ -606,29 +619,29 @@ extension Delta: Copyable where Element: Copyable {
 		with other: repeat Delta<each T>,
 	) -> Delta<(Element, repeat each T)>? {
 		switch self {
-		case .source(let s1):
+		case .source(let s):
 			for delta in repeat each other {
 				guard case .source(_) = delta else {
 					return nil
 				}
 			}
-			return .source((s1, unsafe repeat (each other).source.unsafelyUnwrapped))
-		case .target(let t1):
+			return .source((s, unsafe repeat (each other).source.unsafelyUnwrapped))
+		case .target(let t):
 			for delta in repeat each other {
 				guard case .target(_) = delta else {
 					return nil
 				}
 			}
-			return .target((t1, unsafe repeat (each other).target.unsafelyUnwrapped))
-		case .pair(let s1, let t1):
+			return .target((t, unsafe repeat (each other).target.unsafelyUnwrapped))
+		case .pair(let s, let t):
 			for delta in repeat each other {
 				guard case .pair(source: _, target: _) = delta else {
 					return nil
 				}
 			}
 			return .pair(
-				source: (s1, unsafe repeat (each other).source.unsafelyUnwrapped),
-				target: (t1, unsafe repeat (each other).target.unsafelyUnwrapped))
+				source: (s, unsafe repeat (each other).source.unsafelyUnwrapped),
+				target: (t, unsafe repeat (each other).target.unsafelyUnwrapped))
 		}
 	}
 	
@@ -670,65 +683,69 @@ extension Delta: Copyable where Element: Copyable {
 		subsetting other: repeat Delta<each T>,
 	) -> Delta<(Element, repeat each T)>? {
 		switch self {
-		case .source(let s1):
+		case .source(let s):
 			for delta in repeat each other {
 				if case .target(_) = delta {
 					return nil
 				}
 			}
-			return .source((s1, unsafe repeat (each other).source.unsafelyUnwrapped))
-		case .target(let t1):
+			return .source((s, unsafe repeat (each other).source.unsafelyUnwrapped))
+		case .target(let t):
 			for delta in repeat each other {
 				if case .source(_) = delta {
 					return nil
 				}
 			}
-			return .target((t1, unsafe repeat (each other).target.unsafelyUnwrapped))
-		case .pair(let s1, let t1):
+			return .target((t, unsafe repeat (each other).target.unsafelyUnwrapped))
+		case .pair(let s, let t):
 			for delta in repeat each other {
 				guard case .pair(source: _, target: _) = delta else {
 					return nil
 				}
 			}
 			return .pair(
-				source: (s1, unsafe repeat (each other).source.unsafelyUnwrapped),
-				target: (t1, unsafe repeat (each other).target.unsafelyUnwrapped))
+				source: (s, unsafe repeat (each other).source.unsafelyUnwrapped),
+				target: (t, unsafe repeat (each other).target.unsafelyUnwrapped))
 		}
 	}
 	
 	/// Returns a new delta composed of the elements of the delta and the pair.
 	///
 	/// The returned delta is of the same case as `self`.
+	///
+	/// This operation also works as an intersection since a pair always covers both sides.
 	@inlinable
 	public func compose<T>(
-		subsetting other: Pair<T>,
+		subsetting pair: Pair<T>,
 	) -> Delta<(Element, T)> {
 		switch self {
-		case .source(let s1):
-			.source((s1, other.source))
-		case .target(let t1):
-			.target((t1, other.target))
-		case .pair(let s1, let t1):
-			.pair(source: (s1, other.source), target: (t1, other.target))
+		case .source(let s):
+			.source((s, pair.source))
+		case .target(let t):
+			.target((t, pair.target))
+		case .pair(let s, let t):
+			.pair(source: (s, pair.source), target: (t, pair.target))
 		}
 	}
 	
 	/// Returns a new delta composed of the elements of the delta and the pairs.
 	///
 	/// The returned delta is of the same case as `self`.
+	///
+	/// This operation also works as an intersection since pairs always cover both sides.
 	@inlinable
 	public func compose<each T>(
-		subsetting other: repeat Pair<each T>,
+		subsetting pair: repeat Pair<each T>,
 	) -> Delta<(Element, repeat each T)> {
 		switch self {
-		case .source(let s1):
-			.source((s1, repeat (each other).source))
-		case .target(let t1):
-			.target((t1, repeat (each other).target))
-		case .pair(let s1, let t1):
+		case .source(let s):
+			.source((s, repeat (each pair).source))
+		case .target(let t):
+			.target((t, repeat (each pair).target))
+		case .pair(let s, let t):
 			.pair(
-				source: (s1, repeat (each other).source),
-				target: (t1, repeat (each other).target))
+				source: (s, repeat (each pair).source),
+				target: (t, repeat (each pair).target))
 		}
 	}
 	
@@ -772,47 +789,53 @@ extension Delta: Copyable where Element: Copyable {
 		intersecting other: repeat Delta<each T>,
 	) -> Delta<(Element, repeat each T)>? {
 		switch self {
-		case .source(let s1):
+		case .source(let s):
 			for delta in repeat each other {
 				if case .target(_) = delta {
 					return nil
 				}
 			}
-			return .source((s1, unsafe repeat (each other).source.unsafelyUnwrapped))
-		case .target(let t1):
+			return .source((s, unsafe repeat (each other).source.unsafelyUnwrapped))
+		case .target(let t):
 			for delta in repeat each other {
 				if case .source(_) = delta {
 					return nil
 				}
 			}
-			return .target((t1, unsafe repeat (each other).target.unsafelyUnwrapped))
-		case .pair(let s1, let t1):
+			return .target((t, unsafe repeat (each other).target.unsafelyUnwrapped))
+		case .pair(let s, let t):
 			var hasSource = true
 			var hasTarget = true
 			
 			for delta in repeat each other {
 				switch delta {
-				case .source(_): hasTarget = false
-				case .target(_): hasSource = false
-				case .pair(source: _, target: _): break
+				case .source(_):
+					if !hasSource {
+						return nil
+					}
+					hasTarget = false
+				case .target(_):
+					if !hasTarget {
+						return nil
+					}
+					hasSource = false
+				case .pair(source: _, target: _):
+					continue
 				}
 			}
 			
 			if hasSource {
 				if hasTarget {
 					return .pair(
-						source: (s1, unsafe repeat (each other).source.unsafelyUnwrapped),
-						target: (t1, unsafe repeat (each other).target.unsafelyUnwrapped))
+						source: (s, unsafe repeat (each other).source.unsafelyUnwrapped),
+						target: (t, unsafe repeat (each other).target.unsafelyUnwrapped))
 				}
 				else {
-					return .source((s1, unsafe repeat (each other).source.unsafelyUnwrapped))
+					return .source((s, unsafe repeat (each other).source.unsafelyUnwrapped))
 				}
 			}
-			else if hasTarget {
-				return .target((t1, unsafe repeat (each other).target.unsafelyUnwrapped))
-			}
 			else {
-				return nil
+				return .target((t, unsafe repeat (each other).target.unsafelyUnwrapped))
 			}
 		}
 	}
@@ -1087,30 +1110,6 @@ extension Delta: DecodableWithConfiguration where Element: DecodableWithConfigur
 #endif
 
 extension Delta: RandomAccessCollection {
-	public struct Index: Hashable, Sendable, BitwiseCopyable {
-		@usableFromInline
-		enum Step: Int8, Sendable, BitwiseCopyable {
-			case source = 0
-			case target = 1
-			case sentinel = 2
-		}
-		
-		@usableFromInline
-		let step: Step
-		
-		@usableFromInline
-		init(step: Step) {
-			self.step = step
-		}
-	}
-	
-	public enum SubSequence {
-		case empty(Index)
-		case delta(Delta)
-	}
-	
-	public typealias Iterator = _DeltaIterator<Element>
-	
 	@inlinable
 	public func makeIterator() -> Iterator {
 		Iterator(base: .delta(self), index: self.startIndex)
@@ -1141,51 +1140,52 @@ extension Delta: RandomAccessCollection {
 	@inlinable
 	public var startIndex: Index {
 		switch self {
-		case .source(_): Index(step: .source)
-		case .target(_): Index(step: .target)
-		case .pair(source: _, target: _): Index(step: .source)
+		case .source(_): .source
+		case .target(_): .target
+		case .pair(source: _, target: _): .source
 		}
 	}
 	
 	@inlinable
 	public var endIndex: Index {
 		switch self {
-		case .source(_): Index(step: .target)
-		case .target(_): Index(step: .sentinel)
-		case .pair(source: _, target: _): Index(step: .sentinel)
+		case .source(_): .target
+		case .target(_): .sentinel
+		case .pair(source: _, target: _): .sentinel
 		}
 	}
 	
 	@inlinable
 	public func index(after i: Index) -> Index {
-		i.advanced(by: 1)
+		i.successor
 	}
 	
 	@inlinable
 	public func index(before i: Index) -> Index {
-		i.advanced(by: -1)
+		i.predecessor
 	}
 	
+	@_disfavoredOverload
 	@inlinable
 	public subscript(position: Index) -> Element {
 		switch self {
 		case .source(let source):
-			guard position.step == .source else {
+			guard position == .source else {
 				preconditionFailure("index out of bounds")
 			}
 			return source
 		case .target(let target):
-			guard position.step == .target else {
+			guard position == .target else {
 				preconditionFailure("index out of bounds")
 			}
 			return target
 		case .pair(let source, let target):
-			switch position.step {
+			switch position {
 			case .source:
 				return source
 			case .target:
 				return target
-			case .sentinel:
+			default:
 				preconditionFailure("index out of bounds")
 			}
 		}
@@ -1193,10 +1193,10 @@ extension Delta: RandomAccessCollection {
 	
 	@inlinable
 	public subscript(bounds: Range<Index>) -> SubSequence {
-		guard bounds.lowerBound.step != bounds.upperBound.step else {
+		guard bounds.lowerBound != bounds.upperBound else {
 			return .empty(bounds.lowerBound)
 		}
-		switch (bounds.lowerBound.step, bounds.upperBound.step) {
+		switch (bounds.lowerBound, bounds.upperBound) {
 		case (.source, .target):
 			guard let source = self.source else {
 				preconditionFailure("range out of bounds")
@@ -1220,116 +1220,5 @@ extension Delta: RandomAccessCollection {
 	@inlinable
 	public subscript(unbounded: UnboundedRange) -> SubSequence {
 		.delta(self)
-	}
-}
-
-extension Delta.Index: Comparable {
-	@inlinable
-	public static func < (lhs: Self, rhs: Self) -> Bool {
-		lhs.step.rawValue < rhs.step.rawValue
-	}
-}
-
-extension Delta.Index: Strideable {
-	public typealias Stride = Int
-	
-	@inlinable
-	public func distance(to other: Delta<Element>.Index) -> Stride {
-		Int(other.step.rawValue - self.step.rawValue)
-	}
-	
-	@inlinable
-	public func advanced(by n: Stride) -> Delta<Element>.Index {
-		Self(step: Step(rawValue: self.step.rawValue + Int8(n))!)
-	}
-}
-
-extension Delta.SubSequence: RandomAccessCollection {
-	public typealias Index = Delta<Element>.Index
-	
-	public typealias SubSequence = Self
-	
-	public typealias Iterator = Delta<Element>.Iterator
-	
-	@inlinable
-	public func makeIterator() -> Iterator {
-		Iterator(base: self, index: self.startIndex)
-	}
-	
-	@inlinable
-	public var count: Int {
-		switch self {
-		case .empty(_): 0
-		case .delta(let delta): delta.count
-		}
-	}
-	
-	@inlinable
-	public var underestimatedCount: Int {
-		self.count
-	}
-	
-	@inlinable
-	public var startIndex: Index {
-		switch self {
-		case .empty(let index):
-			index
-		case .delta(let delta):
-			switch delta {
-			case .source(_): Index(step: .source)
-			case .target(_): Index(step: .target)
-			case .pair(source: _, target: _): Index(step: .source)
-			}
-		}
-	}
-	
-	@inlinable
-	public var endIndex: Index {
-		switch self {
-		case .empty(let index):
-			index
-		case .delta(let delta):
-			switch delta {
-			case .source(_): Index(step: .target)
-			case .target(_): Index(step: .sentinel)
-			case .pair(source: _, target: _): Index(step: .sentinel)
-			}
-		}
-	}
-	
-	@inlinable
-	public func index(after i: Index) -> Index {
-		i.advanced(by: 1)
-	}
-	
-	@inlinable
-	public func index(before i: Index) -> Index {
-		i.advanced(by: -1)
-	}
-	
-	@inlinable
-	public subscript(position: Index) -> Element {
-		guard case .delta(let delta) = self else {
-			preconditionFailure("index out of bounds")
-		}
-		return delta[position]
-	}
-	
-	@inlinable
-	public subscript(bounds: Range<Index>) -> SubSequence {
-		switch self {
-		case .empty(let index):
-			guard index == bounds.lowerBound && index == bounds.upperBound else {
-				preconditionFailure("range out of bounds")
-			}
-			return self
-		case .delta(let delta):
-			return delta[bounds]
-		}
-	}
-	
-	@inlinable
-	public subscript(unbounded: UnboundedRange) -> SubSequence {
-		self
 	}
 }
