@@ -245,6 +245,11 @@ struct `Delta tests` {
 		
 		let delta10 = Delta.pair(source: 3, target: 5).compose(subsetting: .target(7))
 		#expect(delta10 == nil)
+		
+		let delta11 = Delta.pair(source: 3, target: 5).compose(subsetting: Delta.identity(7))
+		#expect(delta11 != nil)
+		#expect(delta11!.source! == (3, 7))
+		#expect(delta11!.target! == (5, 7))
 	}
 	
 	@Test func `compose subsetting multiple`() {
@@ -428,11 +433,6 @@ struct `Delta tests` {
 		
 		let delta12 = Delta.pair(source: 3, target: 5).compose(intersecting: .target(7), .source(11))
 		#expect(delta12 == nil)
-		
-		let delta13 = Delta.pair(source: 3, target: 5).compose(subsetting: Delta.identity(5))
-		#expect(delta13 != nil)
-		#expect(delta13!.source! == (3, 5))
-		#expect(delta13!.target! == (5, 5))
 	}
 	
 	@Test func map() {
