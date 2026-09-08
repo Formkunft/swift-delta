@@ -150,288 +150,288 @@ struct `Delta tests` {
 	}
 	
 	@Test func compose() {
-		let delta1 = Delta.source(3).compose(with: .source(5))
+		let delta1 = Delta.source(3).composed(with: .source(5))
 		#expect(delta1 != nil)
 		#expect(delta1!.source! == (3, 5))
 		
-		let delta2 = Delta.source(3).compose(with: .source("some string"))
+		let delta2 = Delta.source(3).composed(with: .source("some string"))
 		#expect(delta2 != nil)
 		#expect(delta2!.source! == (3, "some string"))
 		
-		let delta3 = Delta.source(3).compose(with: .target(3))
+		let delta3 = Delta.source(3).composed(with: .target(3))
 		#expect(delta3 == nil)
 		
-		let delta4 = Delta.source(3).compose(with: .pair(source: 3, target: 3))
+		let delta4 = Delta.source(3).composed(with: .pair(source: 3, target: 3))
 		#expect(delta4 == nil)
 		
-		let delta5 = Delta.target(3).compose(with: .source(3))
+		let delta5 = Delta.target(3).composed(with: .source(3))
 		#expect(delta5 == nil)
 		
-		let delta6 = Delta.pair(source: 3, target: 3).compose(with: .source(3))
+		let delta6 = Delta.pair(source: 3, target: 3).composed(with: .source(3))
 		#expect(delta6 == nil)
 	}
 	
 	@Test func `compose multiple`() {
-		let delta1 = Delta.source(3).compose(with: .source(5), .source(7))
+		let delta1 = Delta.source(3).composed(with: .source(5), .source(7))
 		#expect(delta1 != nil)
 		#expect(delta1!.source! == (3, 5, 7))
 		
-		let delta2 = Delta.source(3).compose(with: .source("some string"), .source([3.14, 1.41]))
+		let delta2 = Delta.source(3).composed(with: .source("some string"), .source([3.14, 1.41]))
 		#expect(delta2 != nil)
 		#expect(delta2!.source! == (3, "some string", [3.14, 1.41]))
 		
-		let delta3 = Delta.source(3).compose(with: .source(3), .target(3))
+		let delta3 = Delta.source(3).composed(with: .source(3), .target(3))
 		#expect(delta3 == nil)
 		
-		let delta4 = Delta.source(3).compose(with: .target(3), .source(3))
+		let delta4 = Delta.source(3).composed(with: .target(3), .source(3))
 		#expect(delta4 == nil)
 		
-		let delta5 = Delta.source(3).compose(with: .source(3), .pair(source: 3, target: 3))
+		let delta5 = Delta.source(3).composed(with: .source(3), .pair(source: 3, target: 3))
 		#expect(delta5 == nil)
 		
-		let delta6 = Delta.source(3).compose(with: .pair(source: 3, target: 3), .source(3))
+		let delta6 = Delta.source(3).composed(with: .pair(source: 3, target: 3), .source(3))
 		#expect(delta6 == nil)
 		
-		let delta7 = Delta.target(3).compose(with: .target(3), .source(3))
+		let delta7 = Delta.target(3).composed(with: .target(3), .source(3))
 		#expect(delta7 == nil)
 		
-		let delta8 = Delta.target(3).compose(with: .source(3), .target(3))
+		let delta8 = Delta.target(3).composed(with: .source(3), .target(3))
 		#expect(delta8 == nil)
 		
-		let delta9 = Delta.pair(source: 3, target: 3).compose(with: .pair(source: 3, target: 3), .source(3))
+		let delta9 = Delta.pair(source: 3, target: 3).composed(with: .pair(source: 3, target: 3), .source(3))
 		#expect(delta9 == nil)
 		
-		let delta10 = Delta.pair(source: 3, target: 3).compose(with: .source(3), .pair(source: 3, target: 3))
+		let delta10 = Delta.pair(source: 3, target: 3).composed(with: .source(3), .pair(source: 3, target: 3))
 		#expect(delta10 == nil)
 	}
 	
 	@Test func `compose subsetting`() {
-		let delta1 = Delta.source(3).compose(subsetting: .source(5))
+		let delta1 = Delta.source(3).composed(subsetting: .source(5))
 		#expect(delta1 != nil)
 		#expect(delta1!.source! == (3, 5))
 		
-		let delta2 = Delta.source(3).compose(subsetting: .source("some string"))
+		let delta2 = Delta.source(3).composed(subsetting: .source("some string"))
 		#expect(delta2 != nil)
 		#expect(delta2!.source! == (3, "some string"))
 		
 		// pair covers the source side
-		let delta3 = Delta.source(3).compose(subsetting: .pair(source: 5, target: 7))
+		let delta3 = Delta.source(3).composed(subsetting: .pair(source: 5, target: 7))
 		#expect(delta3 != nil)
 		#expect(delta3!.source! == (3, 5))
 		
-		let delta4 = Delta.source(3).compose(subsetting: .target(5))
+		let delta4 = Delta.source(3).composed(subsetting: .target(5))
 		#expect(delta4 == nil)
 		
-		let delta5 = Delta.target(3).compose(subsetting: .target(5))
+		let delta5 = Delta.target(3).composed(subsetting: .target(5))
 		#expect(delta5 != nil)
 		#expect(delta5!.target! == (3, 5))
 		
 		// pair covers the target side
-		let delta6 = Delta.target(3).compose(subsetting: .pair(source: 5, target: 7))
+		let delta6 = Delta.target(3).composed(subsetting: .pair(source: 5, target: 7))
 		#expect(delta6 != nil)
 		#expect(delta6!.target! == (3, 7))
 		
-		let delta7 = Delta.target(3).compose(subsetting: .source(5))
+		let delta7 = Delta.target(3).composed(subsetting: .source(5))
 		#expect(delta7 == nil)
 		
-		let delta8 = Delta.pair(source: 3, target: 5).compose(subsetting: .pair(source: 7, target: 11))
+		let delta8 = Delta.pair(source: 3, target: 5).composed(subsetting: .pair(source: 7, target: 11))
 		#expect(delta8 != nil)
 		#expect(delta8!.source! == (3, 7))
 		#expect(delta8!.target! == (5, 11))
 		
 		// a pair is not covered by a single side
-		let delta9 = Delta.pair(source: 3, target: 5).compose(subsetting: .source(7))
+		let delta9 = Delta.pair(source: 3, target: 5).composed(subsetting: .source(7))
 		#expect(delta9 == nil)
 		
-		let delta10 = Delta.pair(source: 3, target: 5).compose(subsetting: .target(7))
+		let delta10 = Delta.pair(source: 3, target: 5).composed(subsetting: .target(7))
 		#expect(delta10 == nil)
 		
-		let delta11 = Delta.pair(source: 3, target: 5).compose(subsetting: Delta.identity(7))
+		let delta11 = Delta.pair(source: 3, target: 5).composed(subsetting: Delta.identity(7))
 		#expect(delta11 != nil)
 		#expect(delta11!.source! == (3, 7))
 		#expect(delta11!.target! == (5, 7))
 	}
 	
 	@Test func `compose subsetting multiple`() {
-		let delta1 = Delta.source(3).compose(subsetting: .source(5), .source(7))
+		let delta1 = Delta.source(3).composed(subsetting: .source(5), .source(7))
 		#expect(delta1 != nil)
 		#expect(delta1!.source! == (3, 5, 7))
 		
-		let delta2 = Delta.source(3).compose(subsetting: .source("some string"), .source([3.14, 1.41]))
+		let delta2 = Delta.source(3).composed(subsetting: .source("some string"), .source([3.14, 1.41]))
 		#expect(delta2 != nil)
 		#expect(delta2!.source! == (3, "some string", [3.14, 1.41]))
 		
 		// pairs cover the source side
-		let delta3 = Delta.source(3).compose(subsetting: .source(5), .pair(source: 7, target: 11))
+		let delta3 = Delta.source(3).composed(subsetting: .source(5), .pair(source: 7, target: 11))
 		#expect(delta3 != nil)
 		#expect(delta3!.source! == (3, 5, 7))
 		
-		let delta4 = Delta.source(3).compose(subsetting: .pair(source: 5, target: 7), .pair(source: 11, target: 13))
+		let delta4 = Delta.source(3).composed(subsetting: .pair(source: 5, target: 7), .pair(source: 11, target: 13))
 		#expect(delta4 != nil)
 		#expect(delta4!.source! == (3, 5, 11))
 		
-		let delta5 = Delta.source(3).compose(subsetting: .source(5), .target(7))
+		let delta5 = Delta.source(3).composed(subsetting: .source(5), .target(7))
 		#expect(delta5 == nil)
 		
-		let delta6 = Delta.source(3).compose(subsetting: .target(5), .source(7))
+		let delta6 = Delta.source(3).composed(subsetting: .target(5), .source(7))
 		#expect(delta6 == nil)
 		
-		let delta7 = Delta.target(3).compose(subsetting: .target(5), .target(7))
+		let delta7 = Delta.target(3).composed(subsetting: .target(5), .target(7))
 		#expect(delta7 != nil)
 		#expect(delta7!.target! == (3, 5, 7))
 		
 		// pairs cover the target side
-		let delta8 = Delta.target(3).compose(subsetting: .target(5), .pair(source: 7, target: 11))
+		let delta8 = Delta.target(3).composed(subsetting: .target(5), .pair(source: 7, target: 11))
 		#expect(delta8 != nil)
 		#expect(delta8!.target! == (3, 5, 11))
 		
-		let delta9 = Delta.target(3).compose(subsetting: .target(5), .source(7))
+		let delta9 = Delta.target(3).composed(subsetting: .target(5), .source(7))
 		#expect(delta9 == nil)
 		
-		let delta10 = Delta.target(3).compose(subsetting: .source(5), .target(7))
+		let delta10 = Delta.target(3).composed(subsetting: .source(5), .target(7))
 		#expect(delta10 == nil)
 		
-		let delta11 = Delta.pair(source: 3, target: 5).compose(subsetting: .pair(source: 7, target: 11), .pair(source: 13, target: 17))
+		let delta11 = Delta.pair(source: 3, target: 5).composed(subsetting: .pair(source: 7, target: 11), .pair(source: 13, target: 17))
 		#expect(delta11 != nil)
 		#expect(delta11!.source! == (3, 7, 13))
 		#expect(delta11!.target! == (5, 11, 17))
 		
 		// a pair is not covered by a single side
-		let delta12 = Delta.pair(source: 3, target: 5).compose(subsetting: .pair(source: 7, target: 11), .source(13))
+		let delta12 = Delta.pair(source: 3, target: 5).composed(subsetting: .pair(source: 7, target: 11), .source(13))
 		#expect(delta12 == nil)
 		
-		let delta13 = Delta.pair(source: 3, target: 5).compose(subsetting: .target(7), .pair(source: 11, target: 13))
+		let delta13 = Delta.pair(source: 3, target: 5).composed(subsetting: .target(7), .pair(source: 11, target: 13))
 		#expect(delta13 == nil)
 	}
 	
 	@Test func `compose subsetting pair`() {
 		// a pair covers every side, so the result is never nil
-		let delta1 = Delta.source(3).compose(subsetting: Pair(source: 5, target: 7))
+		let delta1 = Delta.source(3).composed(subsetting: Pair(source: 5, target: 7))
 		#expect(delta1.source! == (3, 5))
 		
-		let delta2 = Delta.target(3).compose(subsetting: Pair(source: 5, target: 7))
+		let delta2 = Delta.target(3).composed(subsetting: Pair(source: 5, target: 7))
 		#expect(delta2.target! == (3, 7))
 		
-		let delta3 = Delta.pair(source: 3, target: 5).compose(subsetting: Pair(source: 7, target: 11))
+		let delta3 = Delta.pair(source: 3, target: 5).composed(subsetting: Pair(source: 7, target: 11))
 		#expect(delta3.source! == (3, 7))
 		#expect(delta3.target! == (5, 11))
 		
-		let delta4 = Delta.source(3).compose(subsetting: Pair(source: "some string", target: "other string"))
+		let delta4 = Delta.source(3).composed(subsetting: Pair(source: "some string", target: "other string"))
 		#expect(delta4.source! == (3, "some string"))
 	}
 	
 	@Test func `compose subsetting pair multiple`() {
-		let delta1 = Delta.source(3).compose(subsetting: Pair(source: 5, target: 7), Pair(source: 11, target: 13))
+		let delta1 = Delta.source(3).composed(subsetting: Pair(source: 5, target: 7), Pair(source: 11, target: 13))
 		#expect(delta1.source! == (3, 5, 11))
 		
-		let delta2 = Delta.target(3).compose(subsetting: Pair(source: 5, target: 7), Pair(source: 11, target: 13))
+		let delta2 = Delta.target(3).composed(subsetting: Pair(source: 5, target: 7), Pair(source: 11, target: 13))
 		#expect(delta2.target! == (3, 7, 13))
 		
-		let delta3 = Delta.pair(source: 3, target: 5).compose(subsetting: Pair(source: 7, target: 11), Pair(source: 13, target: 17))
+		let delta3 = Delta.pair(source: 3, target: 5).composed(subsetting: Pair(source: 7, target: 11), Pair(source: 13, target: 17))
 		#expect(delta3.source! == (3, 7, 13))
 		#expect(delta3.target! == (5, 11, 17))
 		
-		let delta4 = Delta.source(3).compose(subsetting: Pair(source: "some string", target: "other string"), Pair(source: [3.14], target: [1.41]))
+		let delta4 = Delta.source(3).composed(subsetting: Pair(source: "some string", target: "other string"), Pair(source: [3.14], target: [1.41]))
 		#expect(delta4.source! == (3, "some string", [3.14]))
 	}
 	
 	@Test func `compose intersecting`() {
-		let delta1 = Delta.source(3).compose(intersecting: .source(5))
+		let delta1 = Delta.source(3).composed(intersecting: .source(5))
 		#expect(delta1 != nil)
 		#expect(delta1!.source! == (3, 5))
 		
-		let delta2 = Delta.source(3).compose(intersecting: .source("some string"))
+		let delta2 = Delta.source(3).composed(intersecting: .source("some string"))
 		#expect(delta2 != nil)
 		#expect(delta2!.source! == (3, "some string"))
 		
-		let delta3 = Delta.source(3).compose(intersecting: .pair(source: 5, target: 7))
+		let delta3 = Delta.source(3).composed(intersecting: .pair(source: 5, target: 7))
 		#expect(delta3 != nil)
 		#expect(delta3!.source! == (3, 5))
 		
 		// no side in common
-		let delta4 = Delta.source(3).compose(intersecting: .target(5))
+		let delta4 = Delta.source(3).composed(intersecting: .target(5))
 		#expect(delta4 == nil)
 		
-		let delta5 = Delta.target(3).compose(intersecting: .target(5))
+		let delta5 = Delta.target(3).composed(intersecting: .target(5))
 		#expect(delta5 != nil)
 		#expect(delta5!.target! == (3, 5))
 		
-		let delta6 = Delta.target(3).compose(intersecting: .pair(source: 5, target: 7))
+		let delta6 = Delta.target(3).composed(intersecting: .pair(source: 5, target: 7))
 		#expect(delta6 != nil)
 		#expect(delta6!.target! == (3, 7))
 		
 		// no side in common
-		let delta7 = Delta.target(3).compose(intersecting: .source(5))
+		let delta7 = Delta.target(3).composed(intersecting: .source(5))
 		#expect(delta7 == nil)
 		
-		let delta8 = Delta.pair(source: 3, target: 5).compose(intersecting: .pair(source: 7, target: 11))
+		let delta8 = Delta.pair(source: 3, target: 5).composed(intersecting: .pair(source: 7, target: 11))
 		#expect(delta8 != nil)
 		#expect(delta8!.source! == (3, 7))
 		#expect(delta8!.target! == (5, 11))
 		
 		// a pair is narrowed down to the side of the other delta
-		let delta9 = Delta.pair(source: 3, target: 5).compose(intersecting: .source(7))
+		let delta9 = Delta.pair(source: 3, target: 5).composed(intersecting: .source(7))
 		#expect(delta9 != nil)
 		#expect(delta9!.source! == (3, 7))
 		#expect(delta9!.target == nil)
 		
-		let delta10 = Delta.pair(source: 3, target: 5).compose(intersecting: .target(7))
+		let delta10 = Delta.pair(source: 3, target: 5).composed(intersecting: .target(7))
 		#expect(delta10 != nil)
 		#expect(delta10!.target! == (5, 7))
 		#expect(delta10!.source == nil)
 	}
 	
 	@Test func `compose intersecting multiple`() {
-		let delta1 = Delta.source(3).compose(intersecting: .source(5), .source(7))
+		let delta1 = Delta.source(3).composed(intersecting: .source(5), .source(7))
 		#expect(delta1 != nil)
 		#expect(delta1!.source! == (3, 5, 7))
 		
-		let delta2 = Delta.source(3).compose(intersecting: .source("some string"), .source([3.14, 1.41]))
+		let delta2 = Delta.source(3).composed(intersecting: .source("some string"), .source([3.14, 1.41]))
 		#expect(delta2 != nil)
 		#expect(delta2!.source! == (3, "some string", [3.14, 1.41]))
 		
-		let delta3 = Delta.source(3).compose(intersecting: .pair(source: 5, target: 7), .source(11))
+		let delta3 = Delta.source(3).composed(intersecting: .pair(source: 5, target: 7), .source(11))
 		#expect(delta3 != nil)
 		#expect(delta3!.source! == (3, 5, 11))
 		
 		// no side in common
-		let delta4 = Delta.source(3).compose(intersecting: .source(5), .target(7))
+		let delta4 = Delta.source(3).composed(intersecting: .source(5), .target(7))
 		#expect(delta4 == nil)
 		
-		let delta5 = Delta.target(3).compose(intersecting: .target(5), .pair(source: 7, target: 11))
+		let delta5 = Delta.target(3).composed(intersecting: .target(5), .pair(source: 7, target: 11))
 		#expect(delta5 != nil)
 		#expect(delta5!.target! == (3, 5, 11))
 		
 		// no side in common
-		let delta6 = Delta.target(3).compose(intersecting: .pair(source: 5, target: 7), .source(11))
+		let delta6 = Delta.target(3).composed(intersecting: .pair(source: 5, target: 7), .source(11))
 		#expect(delta6 == nil)
 		
-		let delta7 = Delta.pair(source: 3, target: 5).compose(intersecting: .pair(source: 7, target: 11), .pair(source: 13, target: 17))
+		let delta7 = Delta.pair(source: 3, target: 5).composed(intersecting: .pair(source: 7, target: 11), .pair(source: 13, target: 17))
 		#expect(delta7 != nil)
 		#expect(delta7!.source! == (3, 7, 13))
 		#expect(delta7!.target! == (5, 11, 17))
 		
 		// a pair is narrowed down to the sides shared by all deltas
-		let delta8 = Delta.pair(source: 3, target: 5).compose(intersecting: .pair(source: 7, target: 11), .source(13))
+		let delta8 = Delta.pair(source: 3, target: 5).composed(intersecting: .pair(source: 7, target: 11), .source(13))
 		#expect(delta8 != nil)
 		#expect(delta8!.source! == (3, 7, 13))
 		#expect(delta8!.target == nil)
 		
-		let delta9 = Delta.pair(source: 3, target: 5).compose(intersecting: .target(7), .pair(source: 11, target: 13))
+		let delta9 = Delta.pair(source: 3, target: 5).composed(intersecting: .target(7), .pair(source: 11, target: 13))
 		#expect(delta9 != nil)
 		#expect(delta9!.target! == (5, 7, 13))
 		#expect(delta9!.source == nil)
 		
-		let delta10 = Delta.pair(source: 3, target: 5).compose(intersecting: .source(7), .source(11))
+		let delta10 = Delta.pair(source: 3, target: 5).composed(intersecting: .source(7), .source(11))
 		#expect(delta10 != nil)
 		#expect(delta10!.source! == (3, 7, 11))
 		#expect(delta10!.target == nil)
 		
 		// no side in common
-		let delta11 = Delta.pair(source: 3, target: 5).compose(intersecting: .source(7), .target(11))
+		let delta11 = Delta.pair(source: 3, target: 5).composed(intersecting: .source(7), .target(11))
 		#expect(delta11 == nil)
 		
-		let delta12 = Delta.pair(source: 3, target: 5).compose(intersecting: .target(7), .source(11))
+		let delta12 = Delta.pair(source: 3, target: 5).composed(intersecting: .target(7), .source(11))
 		#expect(delta12 == nil)
 	}
 	

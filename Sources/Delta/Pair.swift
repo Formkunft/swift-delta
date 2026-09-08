@@ -320,7 +320,7 @@ extension Pair: Copyable where Element: Copyable {
 	
 	/// Returns a new pair composed of the elements of the two pairs.
 	@inlinable
-	public func compose<T>(
+	public func composed<T>(
 		with other: Pair<T>,
 	) -> Pair<(Element, T)> {
 		Pair<(Element, T)>(
@@ -331,7 +331,7 @@ extension Pair: Copyable where Element: Copyable {
 	/// Returns a new pair composed of the elements of the pairs.
 	@_disfavoredOverload
 	@inlinable
-	public func compose<each T>(
+	public func composed<each T>(
 		with other: repeat Pair<each T>,
 	) -> Pair<(Element, repeat each T)> {
 		Pair<(Element, repeat each T)>(

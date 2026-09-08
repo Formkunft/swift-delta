@@ -588,7 +588,7 @@ extension Delta: Copyable where Element: Copyable {
 	/// If both `self` and `other` are of the same case, their elements are paired and returned in a new delta.
 	/// Otherwise, `nil` is returned.
 	@inlinable
-	public func compose<T>(
+	public func composed<T>(
 		with other: Delta<T>,
 	) -> Delta<(Element, T)>? {
 		switch self {
@@ -615,7 +615,7 @@ extension Delta: Copyable where Element: Copyable {
 	/// If `self` and all `other` deltas are of the same case, their elements are packed in tuples and returned in a new delta.
 	/// Otherwise, `nil` is returned.
 	@inlinable
-	public func compose<each T>(
+	public func composed<each T>(
 		with other: repeat Delta<each T>,
 	) -> Delta<(Element, repeat each T)>? {
 		switch self {
@@ -651,7 +651,7 @@ extension Delta: Copyable where Element: Copyable {
 	/// Otherwise, when `other` has no element for a side of `self`, `nil` is returned.
 	@_disfavoredOverload
 	@inlinable
-	public func compose<T>(
+	public func composed<T>(
 		subsetting other: Delta<T>,
 	) -> Delta<(Element, T)>? {
 		switch self {
@@ -679,7 +679,7 @@ extension Delta: Copyable where Element: Copyable {
 	/// Otherwise, when any `other` delta has no element for a side of `self`, `nil` is returned.
 	@_disfavoredOverload
 	@inlinable
-	public func compose<each T>(
+	public func composed<each T>(
 		subsetting other: repeat Delta<each T>,
 	) -> Delta<(Element, repeat each T)>? {
 		switch self {
@@ -715,7 +715,7 @@ extension Delta: Copyable where Element: Copyable {
 	///
 	/// This operation also works as an intersection since a pair always covers both sides.
 	@inlinable
-	public func compose<T>(
+	public func composed<T>(
 		subsetting pair: Pair<T>,
 	) -> Delta<(Element, T)> {
 		switch self {
@@ -734,7 +734,7 @@ extension Delta: Copyable where Element: Copyable {
 	///
 	/// This operation also works as an intersection since pairs always cover both sides.
 	@inlinable
-	public func compose<each T>(
+	public func composed<each T>(
 		subsetting pair: repeat Pair<each T>,
 	) -> Delta<(Element, repeat each T)> {
 		switch self {
@@ -754,7 +754,7 @@ extension Delta: Copyable where Element: Copyable {
 	/// The returned delta has elements for those sides for which both `self` and `other` have elements.
 	/// Otherwise, when `other` covers no side of `self`, `nil` is returned.
 	@inlinable
-	public func compose<T>(
+	public func composed<T>(
 		intersecting other: Delta<T>,
 	) -> Delta<(Element, T)>? {
 		switch self {
@@ -785,7 +785,7 @@ extension Delta: Copyable where Element: Copyable {
 	/// The returned delta has elements for those sides for which `self` and all `other` deltas have elements.
 	/// Otherwise, when no side of `self` is covered by all `other` deltas, `nil` is returned.
 	@inlinable
-	public func compose<each T>(
+	public func composed<each T>(
 		intersecting other: repeat Delta<each T>,
 	) -> Delta<(Element, repeat each T)>? {
 		switch self {

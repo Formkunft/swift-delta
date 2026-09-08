@@ -60,14 +60,14 @@
 
 ### Composition
 
-- ``compose(with:)-8akco``
-- ``compose(with:)-3i3g8``
-- ``compose(subsetting:)-6egnq``
-- ``compose(subsetting:)-5cgp6``
-- ``compose(subsetting:)-7y1lb``
-- ``compose(subsetting:)-5tvwi``
-- ``compose(intersecting:)-11kdq``
-- ``compose(intersecting:)-35t8``
+- ``composed(with:)-5zitw``
+- ``composed(with:)-4ykey``
+- ``composed(subsetting:)-37qbp``
+- ``composed(subsetting:)-oyun``
+- ``composed(subsetting:)-3kbms``
+- ``composed(subsetting:)-70zzw``
+- ``composed(intersecting:)-3ua3z``
+- ``composed(intersecting:)-459xp``
 
 ### Updating
 

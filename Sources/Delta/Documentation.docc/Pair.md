@@ -41,8 +41,8 @@
 
 ### Composition
 
-- ``compose(with:)-9e3af``
-- ``compose(with:)-9tf58``
+- ``composed(with:)-75zhd``
+- ``composed(with:)-5psz0``
 
 ### Updating
 

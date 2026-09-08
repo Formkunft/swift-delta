@@ -237,14 +237,14 @@ struct `Pair tests` {
 	
 	@Test func compose() {
 		let p = Pair(source: 3, target: 5)
-			.compose(with: .init(source: 7, target: 9))
+			.composed(with: .init(source: 7, target: 9))
 		#expect(p.source == (3, 7))
 		#expect(p.target == (5, 9))
 	}
 	
 	@Test func `compose multiple`() {
 		let p = Pair(source: 3, target: 5)
-			.compose(with: .init(source: 7, target: 9), .init(source: 11, target: 13))
+			.composed(with: .init(source: 7, target: 9), .init(source: 11, target: 13))
 		#expect(p.source == (3, 7, 11))
 		#expect(p.target == (5, 9, 13))
 	}
