@@ -43,6 +43,7 @@
 
 - ``composed(with:)-75zhd``
 - ``composed(with:)-5psz0``
+- ``subsetted(toSidesOf:)``
 
 ### Updating
 

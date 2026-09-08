@@ -330,6 +330,41 @@ extension Delta where Element: ~Copyable {
 		}
 	}
 	
+	/// Returns a delta with the elements of `self` but the case of `other`.
+	///
+	/// Returns `nil` when `self` does not have elements for all sides of `other`.
+	/// Thus, a pair delta never returns `nil`.
+	///
+	/// Only the case and not the elements of `other` are considered.
+	@inlinable
+	public consuming func subsetted<T: ~Copyable>(toSidesOf other: borrowing Delta<T>) -> Self? {
+		switch consume self {
+		case .source(let source):
+			switch other {
+			case .source(_):
+				.source(source)
+			default:
+				nil
+			}
+		case .target(let target):
+			switch other {
+			case .target(_):
+				.target(target)
+			default:
+				nil
+			}
+		case .pair(let source, let target):
+			switch other {
+			case .source(_):
+				.source(source)
+			case .target(_):
+				.target(target)
+			case .pair(source: _, target: _):
+				.pair(source: source, target: target)
+			}
+		}
+	}
+	
 	/// Modifies the delta by providing mutable access to its elements using a function.
 	///
 	/// For a source or target delta, the function is called once with the single element.

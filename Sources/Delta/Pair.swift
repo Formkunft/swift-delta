@@ -175,6 +175,21 @@ extension Pair where Element: ~Copyable {
 		}
 	}
 	
+	/// Returns a delta with the elements of `self` but the case of `other`.
+	///
+	/// Only the case and not the elements of `other` are considered.
+	@inlinable
+	public consuming func subsetted<T: ~Copyable>(toSidesOf other: borrowing Delta<T>) -> Delta<Element> {
+		switch other {
+		case .source(_):
+			.source(self.source)
+		case .target(_):
+			.target(self.target)
+		case .pair(source: _, target: _):
+			.pair(source: self.source, target: self.target)
+		}
+	}
+	
 	/// Modifies the pair by providing mutable access to both sides using a function.
 	///
 	/// The function is first called for the source and then for the target element.

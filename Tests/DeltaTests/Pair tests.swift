@@ -160,6 +160,17 @@ struct `Pair tests` {
 		#expect(Pair(source: "x", target: "y").lastNonNilMap(Int.init) == nil)
 	}
 	
+	@Test func subsetting() {
+		let ds = Delta.source(0.3)
+		let dt = Delta.target(0.5)
+		let dp = Delta.pair(source: 0.3, target: 0.5)
+		
+		let pair = Pair(source: 3, target: 5)
+		#expect(pair.subsetted(toSidesOf: ds) == .source(3))
+		#expect(pair.subsetted(toSidesOf: dt) == .target(5))
+		#expect(pair.subsetted(toSidesOf: dp) == .pair(source: 3, target: 5))
+	}
+	
 	@Test func `is identity`() {
 		let p1 = Pair.identity(5)
 		#expect(p1.isIdentity { $0 == $1 })

@@ -149,6 +149,27 @@ struct `Delta tests` {
 		#expect(element3 == 8)
 	}
 	
+	@Test func subsetting() {
+		let ds = Delta.source(0.3)
+		let dt = Delta.target(0.5)
+		let dp = Delta.pair(source: 0.3, target: 0.5)
+		
+		let d1 = Delta.source(3)
+		#expect(d1.subsetted(toSidesOf: ds) == .source(3))
+		#expect(d1.subsetted(toSidesOf: dt) == nil)
+		#expect(d1.subsetted(toSidesOf: dp) == nil)
+		
+		let d2 = Delta.target(5)
+		#expect(d2.subsetted(toSidesOf: ds) == nil)
+		#expect(d2.subsetted(toSidesOf: dt) == .target(5))
+		#expect(d2.subsetted(toSidesOf: dp) == nil)
+		
+		let d3 = Delta.pair(source: 3, target: 5)
+		#expect(d3.subsetted(toSidesOf: ds) == .source(3))
+		#expect(d3.subsetted(toSidesOf: dt) == .target(5))
+		#expect(d3.subsetted(toSidesOf: dp) == .pair(source: 3, target: 5))
+	}
+	
 	@Test func compose() {
 		let delta1 = Delta.source(3).composed(with: .source(5))
 		#expect(delta1 != nil)

@@ -68,6 +68,7 @@
 - ``composed(subsetting:)-70zzw``
 - ``composed(intersecting:)-3ua3z``
 - ``composed(intersecting:)-459xp``
+- ``subsetted(toSidesOf:)``
 
 ### Updating
 
