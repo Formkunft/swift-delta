@@ -1032,16 +1032,41 @@ extension Delta: Equatable where Element: Equatable {
 
 extension Delta: Hashable where Element: Hashable {}
 
-extension Delta: CustomDebugStringConvertible {
-	public var debugDescription: String {
+extension Delta: CustomStringConvertible where Element: CustomStringConvertible {
+	public var description: String {
 		switch self {
 		case .source(let source):
-			"Delta(source: \(source))"
+			"\(source.description)|"
 		case .target(let target):
-			"Delta(target: \(target))"
+			"|\(target.description)"
 		case .pair(let source, let target):
-			"Delta(source: \(source), target: \(target))"
+			"\(source.description)|\(target.description)"
 		}
+	}
+}
+
+extension Delta: CustomDebugStringConvertible {
+	public var debugDescription: String {
+		var result = "Delta("
+		#if !$Embedded
+		switch self {
+		case .source(let source):
+			result += "source: "
+			debugPrint(source, terminator: "", to: &result)
+		case .target(let target):
+			result += "target: "
+			debugPrint(target, terminator: "", to: &result)
+		case .pair(let source, let target):
+			result += "source: "
+			debugPrint(source, terminator: "", to: &result)
+			result += ", target: "
+			debugPrint(target, terminator: "", to: &result)
+		}
+		#else
+		"cannot print source/target in embedded Swift".write(to: &result)
+		#endif
+		result += ")"
+		return result
 	}
 }
 

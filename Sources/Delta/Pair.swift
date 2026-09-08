@@ -454,9 +454,24 @@ extension Pair: Equatable where Element: Equatable {
 
 extension Pair: Hashable where Element: Hashable {}
 
+extension Pair: CustomStringConvertible where Element: CustomStringConvertible {
+	public var description: String {
+		"\(self.source.description)|\(self.target.description)"
+	}
+}
+
 extension Pair: CustomDebugStringConvertible {
 	public var debugDescription: String {
-		"Pair(source: \(source), target: \(target))"
+		#if !$Embedded
+		var result = "Pair(source: "
+		debugPrint(self.source, terminator: "", to: &result)
+		result += ", target: "
+		debugPrint(self.target, terminator: "", to: &result)
+		result += ")"
+		return result
+		#else
+		return "Pair(cannot print source/target in embedded Swift)"
+		#endif
 	}
 }
 
