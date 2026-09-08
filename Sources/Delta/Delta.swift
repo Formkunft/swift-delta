@@ -448,7 +448,7 @@ extension Delta where Element: ~Copyable {
 	/// Returns the result of processing an intermediate delta.
 	///
 	/// Within `intermediateContext`, `transform` must be called with an intermediate element.
-	/// An intermediate delta is created from this element (or elements, in case of a pair delta, where `intermediateContext` is called a second time nested in the first call).
+	/// An intermediate delta is created from this element (or elements, in the pair case, where `intermediateContext` is called a second time nested in the first call).
 	/// `process` is passed this intermediate delta and its return value is in turn returned by this method.
 	///
 	/// This mapping to an intermediate delta is helpful in cases where regular mapping would violate the lifetime of an element.
