@@ -31,6 +31,7 @@ The `Delta` and `Pair` types also conform to all standard protocols (depending o
 
 - `Equatable`
 - `Hashable`
+- `CustomStringConvertible`
 - `CustomDebugStringConvertible`
 - `Encodable`
 - `EncodableWithConfiguration`
