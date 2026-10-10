@@ -184,6 +184,17 @@ struct `Pair tests` {
 		#expect(!p3.isIdentity())
 	}
 	
+	@Test func `is change`() {
+		let p1 = Pair.identity(5)
+		#expect(!p1.isChange { $0 != $1 })
+		
+		let p2 = Pair(source: -5, target: 5)
+		#expect(!p2.isChange { abs($0) != abs($1) })
+		
+		let p3 = Pair(source: 3, target: 5)
+		#expect(p3.isChange { $0 != $1 })
+	}
+	
 	@Test func `with intermediate`() {
 		let pair = Pair<[UInt8]>(source: [0x00], target: [0x01, 0x02])
 		#expect(pair.withIntermediate(bytes, process: { $0.map { $0.count } }) == [1, 2])

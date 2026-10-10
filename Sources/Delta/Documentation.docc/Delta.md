@@ -32,6 +32,7 @@
 - ``identity(_:)``
 - ``isIdentity()``
 - ``isIdentity(by:)``
+- ``isChange(by:)``
 
 ### Delta Pair
 

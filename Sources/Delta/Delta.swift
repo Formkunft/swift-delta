@@ -413,6 +413,8 @@ extension Delta where Element: ~Copyable {
 	///
 	/// A source delta or target delta always returns `false` without invoking `predicate`.
 	///
+	/// This is the inverse of ``isChange(by:)`` such that `isIdentity(by: { ... })` is equivalent to `!isChange(by: { !... })`.
+	///
 	/// - Parameter predicate: The return value of this function is returned by `isIdentity(by:)`.
 	///
 	/// ### Examples
@@ -445,6 +447,44 @@ extension Delta where Element: ~Copyable {
 		}
 	}
 	
+	/// Returns `true` for a source or target delta, or when a predicate returns `true` for a pair delta.
+	///
+	/// A source delta or target delta always returns `true` without invoking `predicate`.
+	///
+	/// This is the inverse of ``isIdentity(by:)`` such that `isChange(by: { ... })` is equivalent to `!isIdentity(by: { !... })`.
+	///
+	/// - Parameter predicate: The return value of this function is returned by `isChange(by:)`.
+	///
+	/// ### Examples
+	///
+	/// ```swift
+	/// let delta = Delta.source(3)
+	/// assert(delta.isChange { $0 != $1 })
+	/// ```
+	///
+	/// ```swift
+	/// let delta = Delta.pair(source: -5, target: 5)
+	/// assert(delta.isChange { $0 != $1 })
+	/// ```
+	///
+	/// ```swift
+	/// let delta = Delta.pair(source: -5, target: 5)
+	/// assert(!delta.isChange { abs($0) != abs($1) })
+	/// ```
+	@inlinable
+	public func isChange<E>(
+		by predicate: (_ source: borrowing Element, _ target: borrowing Element) throws(E) -> Bool,
+	) throws(E) -> Bool {
+		switch self {
+		case .source(_):
+			true
+		case .target(_):
+			true
+		case .pair(let source, let target):
+			try predicate(source, target)
+		}
+	}
+
 	/// Returns the result of processing an intermediate delta.
 	///
 	/// Within `intermediateContext`, `transform` must be called with an intermediate element.

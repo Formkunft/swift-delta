@@ -22,6 +22,7 @@
 - ``identity(_:)``
 - ``isIdentity()``
 - ``isIdentity(by:)``
+- ``isChange(by:)``
 
 ### Resolving to a Single Element
 

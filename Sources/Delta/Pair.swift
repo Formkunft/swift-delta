@@ -214,6 +214,8 @@ extension Pair where Element: ~Copyable {
 	
 	/// Returns whether a predicate is true given the source and target elements.
 	///
+	/// This is the inverse of `isChange` such that `isIdentity(by: { ... })` is equivalent to `!isChange(by: { !... })`.
+	///
 	/// - Parameter predicate: The return value of this function is returned by `isIdentity(by:)`.
 	@inlinable
 	public func isIdentity<E>(
@@ -222,6 +224,18 @@ extension Pair where Element: ~Copyable {
 		try predicate(self.source, self.target)
 	}
 	
+	/// Returns whether the source and target elements differ according to a predicate.
+	///
+	/// This is the inverse of ``isIdentity(by:)`` such that `isChange(by: { ... })` is equivalent to `!isIdentity(by: { !... })`.
+	///
+	/// - Parameter predicate: The return value of this function is returned by `isChange(by:)`.
+	@inlinable
+	public func isChange<E>(
+		by predicate: (_ source: borrowing Element, _ target: borrowing Element) throws(E) -> Bool,
+	) throws(E) -> Bool {
+		try predicate(self.source, self.target)
+	}
+
 	/// Returns the result of processing an intermediate pair.
 	///
 	/// Within `intermediateContext`, `transform` must be called with an intermediate element.

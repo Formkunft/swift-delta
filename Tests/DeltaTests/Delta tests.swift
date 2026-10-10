@@ -685,6 +685,17 @@ struct `Delta tests` {
 		#expect(!delta6.isIdentity())
 	}
 	
+	@Test func `is change`() {
+		let delta1 = Delta.source(3)
+		#expect(delta1.isChange { $0 != $1 })
+		
+		let delta2 = Delta.pair(source: -5, target: 5)
+		#expect(delta2.isChange { $0 != $1 })
+		
+		let delta3 = Delta.pair(source: -5, target: 5)
+		#expect(!delta3.isChange { abs($0) != abs($1) })
+	}
+	
 	@Test func `with intermediate`() {
 		let delta1 = Delta<[UInt8]>.source([0x00, 0x01, 0x02])
 		#expect(delta1.withIntermediate(bytes, process: { $0.map { $0.count } }) == [3])
