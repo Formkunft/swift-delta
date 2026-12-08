@@ -17,7 +17,7 @@
 import Testing
 import Delta
 
-#if canImport(Foundation)
+#if TraitFoundation
 import Foundation
 #endif
 
@@ -756,7 +756,7 @@ struct `Delta tests` {
 		#expect(d3.last == 5)
 	}
 	
-	#if canImport(Foundation)
+	#if TraitFoundation
 	@Test func encoding() async throws {
 		let encoder = JSONEncoder()
 		encoder.outputFormatting = .sortedKeys

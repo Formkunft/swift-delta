@@ -8,10 +8,16 @@ let package = Package(
 			name: "Delta",
 			targets: ["Delta"]),
 	],
+	traits: [
+		.trait(
+			name: "TraitFoundation",
+			description: "Provides conformance to Foundation protocols"),
+	],
 	targets: [
 		.target(
 			name: "Delta",
 			swiftSettings: [
+				.enableExperimentalFeature("Lifetimes"),
 				.strictMemorySafety(),
 			]),
 		.testTarget(
@@ -19,3 +25,7 @@ let package = Package(
 			dependencies: ["Delta"]),
 	],
 )
+
+#if os(anyAppleOS)
+package.traits.insert(.default(enabledTraits: ["TraitFoundation"]))
+#endif

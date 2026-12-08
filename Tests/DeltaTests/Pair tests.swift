@@ -17,7 +17,7 @@
 import Testing
 import Delta
 
-#if canImport(Foundation)
+#if TraitFoundation
 import Foundation
 #endif
 
@@ -331,7 +331,7 @@ struct `Pair tests` {
 		#expect(p4 == nil)
 	}
 	
-	#if canImport(Foundation)
+	#if TraitFoundation
 	@Test func encoding() throws {
 		let encoder = JSONEncoder()
 		encoder.outputFormatting = .sortedKeys

@@ -499,7 +499,7 @@ extension Pair where Element: ~Copyable {
 
 extension Pair: Encodable where Element: Encodable {}
 
-#if canImport(Foundation)
+#if TraitFoundation
 import Foundation
 
 @available(macOS 12, iOS 15, tvOS 15, visionOS 1, watchOS 8, *)
@@ -516,7 +516,7 @@ extension Pair: EncodableWithConfiguration where Element: EncodableWithConfigura
 
 extension Pair: Decodable where Element: Decodable {}
 
-#if canImport(Foundation)
+#if TraitFoundation
 import Foundation
 
 @available(macOS 12, iOS 15, tvOS 15, visionOS 1, watchOS 8, *)
