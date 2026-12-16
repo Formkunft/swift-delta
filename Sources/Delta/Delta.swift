@@ -217,8 +217,9 @@ extension Delta where Element: ~Copyable {
 	/// - A pair delta with both elements `nil` returns `nil`.
 	///
 	/// This is equivalent to ``mapAny(_:)`` with the identity function `{ $0 }` as its argument.
+	/// ``Pair/init(expanding:)`` acts as an inverse to this method.
 	@inlinable
-	public consuming func compacted<T>() -> Delta<T>? where T? == Element {
+	public consuming func compacted<T>() -> Delta<T>? where Element == T? {
 		switch consume self {
 		case .source(let source):
 			guard let source else {
@@ -484,7 +485,7 @@ extension Delta where Element: ~Copyable {
 			try predicate(source, target)
 		}
 	}
-
+	
 	/// Returns the result of processing an intermediate delta.
 	///
 	/// Within `intermediateContext`, `transform` must be called with an intermediate element.

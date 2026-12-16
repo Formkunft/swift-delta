@@ -9,6 +9,7 @@
 - ``init(source:target:)-(Element,Element?)``
 - ``init(source:target:)-(Element?,Element?)``
 - ``init(_:)``
+- ``init(expanding:)``
 
 ### Elements
 

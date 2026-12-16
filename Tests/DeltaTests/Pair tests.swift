@@ -45,6 +45,20 @@ struct `Pair tests` {
 		#expect(p4 == nil)
 	}
 	
+	@Test func `init expanding delta`() {
+		let p1 = Pair(expanding: .pair(source: 3, target: 5))
+		#expect(p1.source == 3)
+		#expect(p1.target == 5)
+		
+		let p2 = Pair(expanding: .source(3))
+		#expect(p2.source == 3)
+		#expect(p2.target == nil)
+		
+		let p3 = Pair(expanding: .target(5))
+		#expect(p3.source == nil)
+		#expect(p3.target == 5)
+	}
+	
 	@Test func reversed() {
 		let p = Pair(source: 3, target: 5).reversed()
 		#expect(p.source == 5)

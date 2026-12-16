@@ -74,6 +74,21 @@ extension Pair where Element: ~Copyable {
 		}
 	}
 	
+	/// Returns a pair with the optional source and target elements of the delta.
+	///
+	/// ``Delta/Delta/compacted()`` acts as an inverse to this initializer.
+	@inlinable
+	public init<T>(expanding delta: consuming Delta<T>) where Element == T? {
+		switch consume delta {
+		case .source(let source):
+			self = Pair(source: source, target: nil)
+		case .target(let target):
+			self = Pair(source: nil, target: target)
+		case .pair(source: let source, target: let target):
+			self = Pair(source: source, target: target)
+		}
+	}
+	
 	/// Swaps the source and target sides of the pair in place.
 	@inlinable
 	public mutating func reverse() {
@@ -235,7 +250,7 @@ extension Pair where Element: ~Copyable {
 	) throws(E) -> Bool {
 		try predicate(self.source, self.target)
 	}
-
+	
 	/// Returns the result of processing an intermediate pair.
 	///
 	/// Within `intermediateContext`, `transform` must be called with an intermediate element.
@@ -289,7 +304,7 @@ extension Pair where Element: ~Copyable {
 	
 	#if compiler(<6.4)
 	// a compiler bug pre-6.4 prevented compiling withIntermediate with E == Never
-
+	
 	/// Returns the result of processing an intermediate delta.
 	///
 	/// This is a non-throwing overload of ``withIntermediate(_:process:)-7ivpt``.
