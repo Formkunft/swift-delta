@@ -16,7 +16,7 @@
 
 /// A type representing both a source and a target element.
 @frozen
-public struct Pair<Element: ~Copyable>: ~Copyable {
+public struct Pair<Element: ~Copyable & ~Escapable>: ~Copyable, ~Escapable {
 	/// The type of the elements.
 	public typealias Element = Element
 	
@@ -27,15 +27,17 @@ public struct Pair<Element: ~Copyable>: ~Copyable {
 	
 	/// Creates a pair.
 	@inlinable
+	@_lifetime(copy source, copy target)
 	public init(source: consuming Element, target: consuming Element) {
 		self.source = source
 		self.target = target
 	}
 }
 
-extension Pair where Element: ~Copyable {
+extension Pair where Element: ~Copyable & ~Escapable {
 	/// Creates a pair when `source` is non-`nil`; otherwise, returns `nil`.
 	@inlinable
+	@_lifetime(copy source, copy target)
 	public init?(source: consuming Element?, target: consuming Element) {
 		guard let source else {
 			return nil
@@ -45,6 +47,7 @@ extension Pair where Element: ~Copyable {
 	
 	/// Creates a pair when `target` is non-`nil`; otherwise, returns `nil`.
 	@inlinable
+	@_lifetime(copy source, copy target)
 	public init?(source: consuming Element, target: consuming Element?) {
 		guard let target else {
 			return nil
@@ -54,6 +57,7 @@ extension Pair where Element: ~Copyable {
 	
 	/// Creates a pair when both elements are non-`nil`; otherwise, returns `nil`.
 	@inlinable
+	@_lifetime(copy source, copy target)
 	public init?(source: consuming Element?, target: consuming Element?) {
 		guard let source, let target else {
 			return nil
@@ -78,7 +82,7 @@ extension Pair where Element: ~Copyable {
 	///
 	/// ``Delta/Delta/compacted()`` acts as an inverse to this initializer.
 	@inlinable
-	public init<T>(expanding delta: consuming Delta<T>) where Element == T? {
+	public init<T: ~Copyable & ~Escapable>(expanding delta: consuming Delta<T>) where Element == T? {
 		switch consume delta {
 		case .source(let source):
 			self = Pair(source: source, target: nil)
@@ -86,6 +90,18 @@ extension Pair where Element: ~Copyable {
 			self = Pair(source: nil, target: target)
 		case .pair(source: let source, target: let target):
 			self = Pair(source: source, target: target)
+		}
+	}
+	
+	/// Accesses the element at the specified side.
+	@inlinable
+	public subscript(_ side: Delta.Side) -> Element {
+		@_lifetime(copy self)
+		_read {
+			switch side {
+			case .source: yield self.source
+			case .target: yield self.target
+			}
 		}
 	}
 	
@@ -103,8 +119,9 @@ extension Pair where Element: ~Copyable {
 	
 	/// Returns a pair containing the results of mapping the given closure over the pair’s elements.
 	@inlinable
-	public consuming func map<E, T: ~Copyable>(
-		_ transform: (consuming Element) throws(E) -> T,
+	@_lifetime(copy self)
+	public consuming func map<E, T: ~Copyable & ~Escapable>(
+		_ transform: @_lifetime(copy element) (_ element: consuming Element) throws(E) -> T,
 	) throws(E) -> Pair<T> {
 		Pair<T>(
 			source: try transform(self.source),
@@ -113,8 +130,9 @@ extension Pair where Element: ~Copyable {
 	
 	/// Returns a delta containing the results of mapping the given closure over the pair’s elements, or `nil`, if the closure returns `nil` for both elements.
 	@inlinable
-	public consuming func mapAny<E, T: ~Copyable>(
-		_ transform: (consuming Element) throws(E) -> T?,
+	@_lifetime(copy self)
+	public consuming func mapAny<E, T: ~Copyable & ~Escapable>(
+		_ transform: @_lifetime(copy element) (_ element: consuming Element) throws(E) -> T?,
 	) throws(E) -> Delta<T>? {
 		let source = try transform(self.source)
 		let target = try transform(self.target)
@@ -139,8 +157,9 @@ extension Pair where Element: ~Copyable {
 	///
 	/// Instead of passing the identity function, `{ $0 }`, consider using the equivalent ``compacted()`` instead.
 	@inlinable
-	public consuming func mapAll<E, T: ~Copyable>(
-		_ transform: (consuming Element) throws(E) -> T?,
+	@_lifetime(copy self)
+	public consuming func mapAll<E, T: ~Copyable & ~Escapable>(
+		_ transform: @_lifetime(copy element) (_ element: consuming Element) throws(E) -> T?,
 	) throws(E) -> Pair<T>? {
 		guard let source = try transform(self.source),
 		      let target = try transform(self.target) else {
@@ -153,7 +172,7 @@ extension Pair where Element: ~Copyable {
 	///
 	/// This is equivalent to ``mapAll(_:)`` with the identity function `{ $0 }` as its argument.
 	@inlinable
-	public consuming func compacted<T>() -> Pair<T>? where T? == Element {
+	public consuming func compacted<T: ~Copyable & ~Escapable>() -> Pair<T>? where T? == Element {
 		guard let source, let target else {
 			return nil
 		}
@@ -164,8 +183,9 @@ extension Pair where Element: ~Copyable {
 	///
 	/// Returns `nil` when the transformation returns `nil` for both elements.
 	@inlinable
-	public func firstNonNilMap<E, T: ~Copyable>(
-		_ transform: (borrowing Element) throws(E) -> T?,
+	@_lifetime(copy self)
+	public func firstNonNilMap<E, T: ~Copyable & ~Escapable>(
+		_ transform: @_lifetime(copy element) (_ element: borrowing Element) throws(E) -> T?,
 	) throws(E) -> T? {
 		if let result = try transform(self.source) {
 			result
@@ -179,8 +199,9 @@ extension Pair where Element: ~Copyable {
 	///
 	/// Returns `nil` when the transformation returns `nil` for both elements.
 	@inlinable
-	public func lastNonNilMap<E, T: ~Copyable>(
-		_ transform: (borrowing Element) throws(E) -> T?,
+	@_lifetime(copy self)
+	public func lastNonNilMap<E, T: ~Copyable & ~Escapable>(
+		_ transform: @_lifetime(copy element) (_ element: borrowing Element) throws(E) -> T?,
 	) throws(E) -> T? {
 		if let result = try transform(self.target) {
 			result
@@ -194,7 +215,8 @@ extension Pair where Element: ~Copyable {
 	///
 	/// Only the case and not the elements of `other` are considered.
 	@inlinable
-	public consuming func subsetted<T: ~Copyable>(toSidesOf other: borrowing Delta<T>) -> Delta<Element> {
+	@_lifetime(copy self)
+	public consuming func subsetted(toSidesOf other: borrowing Delta<some ~Copyable & ~Escapable>) -> Delta<Element> {
 		switch other {
 		case .source(_):
 			.source(self.source)
@@ -285,7 +307,7 @@ extension Pair where Element: ~Copyable {
 	///
 	/// - Throws: Errors thrown by either `intermediateContext` or `process` are rethrown.
 	@inlinable
-	public func withIntermediate<E, I, T>(
+	public func withIntermediate<E, I: ~Escapable, T>(
 		_ intermediateContext: (
 			_ element: borrowing Element,
 			_ transform: (I) throws(E) -> T,
@@ -301,34 +323,13 @@ extension Pair where Element: ~Copyable {
 			}
 		}
 	}
-	
-	#if compiler(<6.4)
-	// a compiler bug pre-6.4 prevented compiling withIntermediate with E == Never
-	
-	/// Returns the result of processing an intermediate delta.
-	///
-	/// This is a non-throwing overload of ``withIntermediate(_:process:)-7ivpt``.
-	@inlinable
-	public func withIntermediate<I, T>(
-		_ intermediateContext: (
-			_ element: borrowing Element,
-			_ transform: (I) -> T,
-		) -> T,
-		process: (borrowing Pair<I>) -> T,
-	) -> T {
-		// `withoutActuallyEscaping` is needed to work around the Non-Escaping Parameter Call Restriction (NPCR) <https://github.com/swiftlang/swift-evolution/blob/main/proposals/0176-enforce-exclusive-access-to-memory.md#restrictions-on-recursive-uses-of-non-escaping-closures>
-		withoutActuallyEscaping(intermediateContext) { intermediateContext in
-			intermediateContext(self.source) { sourceIntermediate in
-				intermediateContext(self.target) { targetIntermediate in
-					process(Pair<I>(source: sourceIntermediate, target: targetIntermediate))
-				}
-			}
-		}
-	}
-	#endif
 }
 
-extension Pair: Copyable where Element: Copyable {
+// MARK: - Escapable & Copyable
+
+extension Pair: Escapable where Element: ~Copyable & Escapable {}
+
+extension Pair: Copyable where Element: Copyable & ~Escapable {
 	/// Returns a pair where both the source and target share the same element.
 	@inlinable
 	public static func identity(_ element: Element) -> Self {
@@ -338,9 +339,13 @@ extension Pair: Copyable where Element: Copyable {
 	/// Returns the source and target element as a tuple.
 	@inlinable
 	public var elements: (source: Element, target: Element) {
-		(source: self.source, target: self.target)
+		@_lifetime(copy self)
+		get {
+			(source: self.source, target: self.target)
+		}
 	}
 	
+	// Use a setter so a replacement span's lifetime is tracked on the pair.
 	/// Accesses the element at the specified side.
 	@inlinable
 	public subscript(_ side: Delta.Side) -> Element {
@@ -364,12 +369,32 @@ extension Pair: Copyable where Element: Copyable {
 	
 	/// Returns a new pair composed of the elements of the two pairs.
 	@inlinable
-	public func composed<T>(
+	@_lifetime(copy self, copy other)
+	public func composed<T: ~Escapable>(
 		with other: Pair<T>,
 	) -> Pair<(Element, T)> {
 		Pair<(Element, T)>(
 			source: (self.source, other.source),
 			target: (self.target, other.target))
+	}
+}
+
+extension Pair {
+	/// Accesses the element at the specified side, allowing in-place mutation.
+	@inlinable
+	public subscript(_ side: Delta.Side) -> Element {
+		get {
+			switch side {
+			case .source: self.source
+			case .target: self.target
+			}
+		}
+		_modify {
+			switch side {
+			case .source: yield &self.source
+			case .target: yield &self.target
+			}
+		}
 	}
 	
 	/// Returns a new pair composed of the elements of the pairs.
@@ -467,11 +492,13 @@ extension Pair: Copyable where Element: Copyable {
 	#endif
 }
 
-extension Pair: Sendable where Element: Sendable {}
+// MARK: - Basic Protocols
 
-extension Pair: BitwiseCopyable where Element: BitwiseCopyable {}
+extension Pair: Sendable where Element: Sendable & ~Copyable & ~Escapable {}
 
-extension Pair: Equatable where Element: Equatable {
+extension Pair: BitwiseCopyable where Element: BitwiseCopyable & ~Escapable {}
+
+extension Pair: Equatable where Element: Equatable & ~Copyable & ~Escapable {
 	/// Returns whether the source element is equal to the target element.
 	///
 	/// Whether this is an identity pair is determined using the equality of `Equatable`, not reference identity (`===`).
@@ -481,7 +508,9 @@ extension Pair: Equatable where Element: Equatable {
 	}
 }
 
-extension Pair: Hashable where Element: Hashable {}
+extension Pair: Hashable where Element: Hashable & ~Copyable & ~Escapable {}
+
+// MARK: - String Convertible
 
 extension Pair: CustomStringConvertible where Element: CustomStringConvertible {
 	public var description: String {
@@ -504,6 +533,8 @@ extension Pair: CustomDebugStringConvertible {
 	}
 }
 
+// MARK: - Codable
+
 #if !$Embedded
 extension Pair where Element: ~Copyable {
 	public enum CodingKeys: String, CodingKey {
@@ -511,6 +542,8 @@ extension Pair where Element: ~Copyable {
 		case target = "b"
 	}
 }
+
+// MARK: Encodable
 
 extension Pair: Encodable where Element: Encodable {}
 
@@ -528,6 +561,8 @@ extension Pair: EncodableWithConfiguration where Element: EncodableWithConfigura
 	}
 }
 #endif
+
+// MARK: Decodable
 
 extension Pair: Decodable where Element: Decodable {}
 
@@ -553,15 +588,11 @@ extension Pair: DecodableWithConfiguration where Element: DecodableWithConfigura
 #endif
 #endif
 
-extension Pair: RandomAccessCollection {
+// MARK: - Collection
+
+extension Pair where Element: ~Copyable & ~Escapable {
 	public typealias Index = _DeltaIndex
 	public typealias SubSequence = Delta<Element>.SubSequence
-	public typealias Iterator = Delta<Element>.Iterator
-	
-	@inlinable
-	public func makeIterator() -> Iterator {
-		Iterator(base: .delta(Delta(self)), index: self.startIndex)
-	}
 	
 	/// A pair is never empty as it always has 2 elements.
 	@inlinable
@@ -605,6 +636,21 @@ extension Pair: RandomAccessCollection {
 	@_disfavoredOverload
 	@inlinable
 	public subscript(position: Index) -> Element {
+		@_lifetime(copy self)
+		_read {
+			switch position {
+			case .source: yield self.source
+			case .target: yield self.target
+			default: preconditionFailure("index out of bounds")
+			}
+		}
+	}
+}
+
+extension Pair where Element: ~Escapable {
+	@_disfavoredOverload
+	@inlinable
+	public subscript(position: Index) -> Element {
 		switch position {
 		case .source:
 			self.source
@@ -635,5 +681,14 @@ extension Pair: RandomAccessCollection {
 	@inlinable
 	public subscript(unbounded: UnboundedRange) -> SubSequence {
 		.delta(Delta(self))
+	}
+}
+
+extension Pair: RandomAccessCollection {
+	public typealias Iterator = Delta<Element>.Iterator
+	
+	@inlinable
+	public func makeIterator() -> Iterator {
+		Iterator(base: .delta(Delta(self)), index: self.startIndex)
 	}
 }

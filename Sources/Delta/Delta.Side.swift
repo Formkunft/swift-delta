@@ -45,7 +45,7 @@ public enum DeltaSide: String, Hashable, Comparable, Sendable, BitwiseCopyable, 
 	}
 }
 
-extension Delta where Element: ~Copyable {
+extension Delta where Element: ~Copyable & ~Escapable {
 	/// A description of the two sides of a delta value.
 	public typealias Side = DeltaSide
 }

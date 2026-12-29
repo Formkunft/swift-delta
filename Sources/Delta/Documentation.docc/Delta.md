@@ -41,8 +41,10 @@
 
 ### Resolving to a Single Element
 
-- ``first``
-- ``last``
+- ``first-2doh8``
+- ``first-8mogi``
+- ``last-3m16q``
+- ``last-6z1mx``
 - ``resolve(favoring:)``
 - ``coalesce(_:)``
 - ``firstNonNilMap(_:)``
@@ -57,24 +59,26 @@
 - ``asyncMapAny(_:)``
 - ``asyncMapAll(_:)``
 - ``compacted()``
-- ``withIntermediate(_:process:)-7xgl9``
+- ``withIntermediate(_:process:)``
 
 ### Composition
 
-- ``composed(with:)-5zitw``
+- ``composed(with:)-39y0z``
 - ``composed(with:)-4ykey``
 - ``composed(subsetting:)-37qbp``
+- ``composed(subsetting:)-3x8oa``
 - ``composed(subsetting:)-oyun``
 - ``composed(subsetting:)-3kbms``
+- ``composed(subsetting:)-2l1fs``
 - ``composed(subsetting:)-70zzw``
-- ``composed(intersecting:)-3ua3z``
+- ``composed(intersecting:)-8rh6v``
 - ``composed(intersecting:)-459xp``
 - ``subsetted(toSidesOf:)``
 
 ### Updating
 
-- ``update(_:)-((Element)->())``
-- ``update(_:)-((Element,Delta.Side)->())``
+- ``update(_:)-3peuk``
+- ``update(_:)-5y1sf``
 
 ### Reversing
 

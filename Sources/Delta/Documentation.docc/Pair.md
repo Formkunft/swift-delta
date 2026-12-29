@@ -16,7 +16,9 @@
 - ``source``
 - ``target``
 - ``elements``
-- ``subscript(_:)-(Delta.Side)``
+- ``subscript(_:)-8a88r``
+- ``subscript(_:)-16wnb``
+- ``subscript(_:)-6dlp6``
 
 ### Identity Pair
 
@@ -39,18 +41,18 @@
 - ``asyncMapAny(_:)``
 - ``asyncMapAll(_:)``
 - ``compacted()``
-- ``withIntermediate(_:process:)-7ivpt``
+- ``withIntermediate(_:process:)``
 
 ### Composition
 
-- ``composed(with:)-75zhd``
+- ``composed(with:)-49t4c``
 - ``composed(with:)-5psz0``
 - ``subsetted(toSidesOf:)``
 
 ### Updating
 
-- ``update(_:)-((Element)->())``
-- ``update(_:)-((Element,Delta.Side)->())``
+- ``update(_:)-2e0zl``
+- ``update(_:)-9e1df``
 
 ### Reversing
 

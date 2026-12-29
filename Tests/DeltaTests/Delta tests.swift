@@ -665,6 +665,38 @@ struct `Delta tests` {
 		#expect(delta8 == nil)
 	}
 	
+	@Test func `equality with noncopyable nonescapable elements`() {
+		enum Value: ~Copyable, ~Escapable, Equatable {
+			case a
+			case b
+		}
+		
+		func checkEquality<T: Equatable & ~Copyable & ~Escapable>(
+			_ lhs: borrowing T, _ rhs: borrowing T, expected: Bool,
+			sourceLocation: SourceLocation = #_sourceLocation,
+		) {
+			let result = lhs == rhs
+			#expect(result == expected, sourceLocation: sourceLocation)
+		}
+		
+		let source = Delta<Value>.source(.a)
+		let target = Delta<Value>.target(.a)
+		let pair = Delta<Value>.pair(source: .a, target: .b)
+		
+		checkEquality(source, .source(.a), expected: true)
+		checkEquality(source, .source(.b), expected: false)
+		checkEquality(target, .target(.a), expected: true)
+		checkEquality(target, .target(.b), expected: false)
+		checkEquality(pair, .pair(source: .a, target: .b), expected: true)
+		checkEquality(pair, .pair(source: .b, target: .b), expected: false)
+		checkEquality(pair, .pair(source: .a, target: .a), expected: false)
+		checkEquality(source, target, expected: false)
+		checkEquality(target, pair, expected: false)
+		checkEquality(pair, source, expected: false)
+		let isIdentity = pair.isIdentity()
+		#expect(!isIdentity)
+	}
+	
 	@Test func `is identity`() {
 		let delta1 = Delta.identity(5)
 		#expect(delta1.isIdentity { $0 == $1 })
@@ -711,7 +743,7 @@ struct `Delta tests` {
 		let delta = Delta<[UInt8]>.pair(source: [0x00], target: [0x01, 0x02])
 		
 		#expect(throws: IntermediateError.self) {
-			try delta.withIntermediate { (element, transform) throws(IntermediateError) in
+			try delta.withIntermediate { element, transform throws(IntermediateError) in
 				try transform(element.count)
 			} process: { _ throws(IntermediateError) -> Int in
 				throw IntermediateError()
@@ -719,8 +751,10 @@ struct `Delta tests` {
 		}
 		
 		#expect(throws: IntermediateError.self) {
-			try delta.withIntermediate { (element, transform) throws(IntermediateError) -> Int in
-				guard element.count == 1 else { throw IntermediateError() }
+			try delta.withIntermediate { element, transform throws(IntermediateError) -> Int in
+				guard element.count == 1 else {
+					throw IntermediateError()
+				}
 				return try transform(element.count)
 			} process: { delta throws(IntermediateError) -> Int in
 				delta.first
@@ -906,5 +940,41 @@ struct `Delta tests` {
 		#expect(DeltaSide("other") == nil)
 		#expect(DeltaSide("") == nil)
 		#expect(DeltaSide("Source") == nil)
+	}
+	
+	@available(anyAppleOS 26, *)
+	@Test func `subsequences of raw spans`() {
+		let source: [UInt8] = [1]
+		let target: [UInt8] = [2, 3]
+		let pair = Pair(source: source.span.bytes, target: target.span.bytes)
+		let full: Pair<RawSpan>.SubSequence = pair[...]
+		let first = pair[.source ..< .target]
+		let last = Delta(pair)[...][.target ..< .sentinel]
+		
+		#expect(full.count == 2)
+		#expect(full[...][.target].byteCount == 2)
+		#expect(first.elements.source?.byteCount == 1)
+		#expect(last[last.startIndex].byteCount == 2)
+		#expect(last.startIndex == .target)
+		
+		let empty = last[.target ..< .target]
+		let isEmpty = empty.isEmpty
+		#expect(isEmpty)
+		#expect(empty.startIndex == .target)
+		#expect(empty.endIndex == .target)
+		#expect(empty[.target ..< .target].count == 0)
+	}
+	
+	@available(anyAppleOS 26, *)
+	@Test func `borrow noncopyable subsequence elements`() {
+		var source = [1]
+		var target = [2, 3]
+		let delta = Delta(source: source.mutableSpan, target: target.mutableSpan)
+		let slice = Delta<MutableSpan<Int>>.SubSequence.delta(delta)
+		
+		#expect(slice.count == 2)
+		#expect(slice[slice.startIndex][0] == 1)
+		#expect(slice[...][slice.index(before: slice.endIndex)][1] == 3)
+		#expect(slice.index(after: slice.startIndex) == .target)
 	}
 }

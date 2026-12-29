@@ -218,7 +218,7 @@ struct `Pair tests` {
 		let pair = Pair<[UInt8]>(source: [0x00], target: [0x01, 0x02])
 		
 		#expect(throws: IntermediateError.self) {
-			try pair.withIntermediate { (element, transform) throws(IntermediateError) in
+			try pair.withIntermediate { element, transform throws(IntermediateError) in
 				try transform(element.count)
 			} process: { _ throws(IntermediateError) -> Int in
 				throw IntermediateError()
@@ -226,8 +226,10 @@ struct `Pair tests` {
 		}
 		
 		#expect(throws: IntermediateError.self) {
-			try pair.withIntermediate { (element, transform) throws(IntermediateError) -> Int in
-				guard element.count == 1 else { throw IntermediateError() }
+			try pair.withIntermediate { element, transform throws(IntermediateError) -> Int in
+				guard element.count == 1 else {
+					throw IntermediateError()
+				}
 				return try transform(element.count)
 			} process: { pair throws(IntermediateError) -> Int in
 				pair.source + pair.target
@@ -269,6 +271,15 @@ struct `Pair tests` {
 		p[.target] = 9
 		#expect(p[.source] == 7)
 		#expect(p[.target] == 9)
+	}
+	
+	@Test func `side subscript preserves unique storage during mutation`() {
+		final class Storage {}
+		var pair = Pair(source: Storage(), target: Storage())
+		for side in [DeltaSide.source, .target] {
+			let unique = isKnownUniquelyReferenced(&pair[side])
+			#expect(unique)
+		}
 	}
 	
 	@Test func compose() {
@@ -414,5 +425,60 @@ struct `Pair tests` {
 		#expect(p[...].elementsEqual([3, 5]))
 		#expect(p[...][...].elementsEqual([3, 5]))
 		#expect(p[...][...][...].elementsEqual([3, 5]))
+	}
+	
+	@available(anyAppleOS 26, *)
+	@Test func `raw spans`() {
+		let source: [UInt8] = [1]
+		let target: [UInt8] = [2, 3]
+		var pair = Pair<RawSpan>(source: source.span.bytes, target: target.span.bytes)
+		pair.reverse()
+		#expect(pair[.source].byteCount == 2)
+		#expect(pair.elements.target.byteCount == 1)
+		
+		let delta = Delta(pair)
+		#expect(Pair(delta)?.source.byteCount == 2)
+		let composed = delta.composed(subsetting: pair.reversed())
+		#expect(composed.first.0.byteCount == 2)
+		#expect(composed.first.1.byteCount == 1)
+	}
+	
+	@available(anyAppleOS 26, *)
+	@Test func `map typed spans to raw spans`() {
+		let source: [UInt8] = [1]
+		let target: [UInt8] = [2, 3]
+		let spans = Pair(source: source.span, target: target.span)
+		let bytes: Pair<RawSpan> = spans.map { $0.bytes }
+		#expect(bytes.map { $0.byteCount } == Pair(source: 1, target: 2))
+		let last = bytes.lastNonNilMap { $0 }
+		#expect(last?.byteCount == 2)
+	}
+	
+	@available(anyAppleOS 26, *)
+	@Test func `noncopyable mutable spans`() {
+		var source = [1]
+		var target = [2]
+		do {
+			let pair = Pair(source: source.mutableSpan, target: target.mutableSpan)
+			var delta = Delta(pair)
+			delta.update { $0[0] += 1 }
+		}
+		#expect(source == [2])
+		#expect(target == [3])
+	}
+	
+	@available(anyAppleOS 26, *)
+	@Test func `borrow pair and delta elements`() {
+		var source = [1]
+		var target = [2, 3]
+		let pair = Pair(source: source.mutableSpan, target: target.mutableSpan)
+		#expect(pair[.source][0] == 1)
+		#expect(pair[.target][1] == 3)
+		#expect(pair[pair.startIndex].count == 1)
+		#expect(pair[pair.index(before: pair.endIndex)].count == 2)
+		
+		let delta = Delta(pair)
+		#expect(delta.first[0] == 1)
+		#expect(delta.last[1] == 3)
 	}
 }

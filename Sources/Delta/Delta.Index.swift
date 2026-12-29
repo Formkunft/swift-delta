@@ -14,10 +14,6 @@
 //  limitations under the License.
 //
 
-extension Delta {
-	public typealias Index = _DeltaIndex
-}
-
 public struct _DeltaIndex: Hashable, Sendable, BitwiseCopyable {
 	@usableFromInline
 	let rawValue: Int8
@@ -89,4 +85,3 @@ extension _DeltaIndex: Strideable {
 		return Self(rawValue: rawValue)
 	}
 }
-

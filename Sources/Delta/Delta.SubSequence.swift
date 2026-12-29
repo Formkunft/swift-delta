@@ -14,35 +14,36 @@
 //  limitations under the License.
 //
 
-extension Delta {
-	public enum SubSequence {
+extension Delta where Element: ~Copyable & ~Escapable {
+	public enum SubSequence: ~Copyable, ~Escapable {
 		case empty(Index)
 		case delta(Delta)
 	}
 }
 
-extension Delta.SubSequence {
+extension Delta.SubSequence: Escapable where Element: ~Copyable & Escapable {}
+
+extension Delta.SubSequence: Copyable where Element: Copyable & ~Escapable {
 	/// Returns the source and target element as a tuple.
 	@inlinable
 	public var elements: (source: Element?, target: Element?) {
-		switch self {
-		case .empty(_):
-			(nil, nil)
-		case .delta(let delta):
-			delta.elements
+		@_lifetime(copy self)
+		get {
+			switch self {
+			case .empty(_):
+				(nil, nil)
+			case .delta(let delta):
+				delta.elements
+			}
 		}
 	}
 }
 
-extension Delta.SubSequence: RandomAccessCollection {
+// MARK: - Collection
+
+extension Delta.SubSequence where Element: ~Copyable & ~Escapable {
 	public typealias Index = Delta.Index
 	public typealias SubSequence = Self
-	public typealias Iterator = Delta<Element>.Iterator
-	
-	@inlinable
-	public func makeIterator() -> Iterator {
-		Iterator(base: self, index: self.startIndex)
-	}
 	
 	@inlinable
 	public var isEmpty: Bool {
@@ -71,11 +72,7 @@ extension Delta.SubSequence: RandomAccessCollection {
 		case .empty(let index):
 			index
 		case .delta(let delta):
-			switch delta {
-			case .source(_): .source
-			case .target(_): .target
-			case .pair(source: _, target: _): .source
-			}
+			delta.startIndex
 		}
 	}
 	
@@ -85,11 +82,7 @@ extension Delta.SubSequence: RandomAccessCollection {
 		case .empty(let index):
 			index
 		case .delta(let delta):
-			switch delta {
-			case .source(_): .target
-			case .target(_): .sentinel
-			case .pair(source: _, target: _): .sentinel
-			}
+			delta.endIndex
 		}
 	}
 	
@@ -103,6 +96,29 @@ extension Delta.SubSequence: RandomAccessCollection {
 		i.predecessor
 	}
 	
+	@inlinable
+	public subscript(position: Index) -> Element {
+		@_lifetime(copy self)
+		_read {
+			switch self {
+			case .empty:
+				preconditionFailure("index out of bounds")
+			case .delta(let delta):
+				yield delta[position]
+			}
+		}
+	}
+	
+	@inlinable
+	public subscript(unbounded: UnboundedRange) -> SubSequence {
+		@_lifetime(copy self)
+		_read {
+			yield self
+		}
+	}
+}
+
+extension Delta.SubSequence where Element: ~Escapable {
 	@inlinable
 	public subscript(position: Index) -> Element {
 		guard case .delta(let delta) = self else {
@@ -123,9 +139,13 @@ extension Delta.SubSequence: RandomAccessCollection {
 			return delta[bounds]
 		}
 	}
+}
+
+extension Delta.SubSequence: RandomAccessCollection {
+	public typealias Iterator = Delta<Element>.Iterator
 	
 	@inlinable
-	public subscript(unbounded: UnboundedRange) -> SubSequence {
-		self
+	public func makeIterator() -> Iterator {
+		Iterator(base: self, index: self.startIndex)
 	}
 }

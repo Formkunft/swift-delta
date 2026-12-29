@@ -14,10 +14,6 @@
 //  limitations under the License.
 //
 
-extension Delta {
-	public typealias Iterator = _DeltaIterator<Element>
-}
-
 public struct _DeltaIterator<Element>: IteratorProtocol {
 	@usableFromInline
 	let base: Delta<Element>.SubSequence

@@ -40,5 +40,6 @@ The `Delta` and `Pair` types also conform to all standard protocols (depending o
 - `Sendable`
 - `BitwiseCopyable`
 - `Copyable`
+- `Escapable`
 
 Additionally, both types conform to `RandomAccessCollection`, allowing for iteration over the elements and many other operations provided by `Sequence`, `Collection`, and `BidirectionalCollection`.
